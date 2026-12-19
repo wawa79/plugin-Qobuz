@@ -1644,6 +1644,14 @@ sub QobuzGetTracks {
 				type => 'text'
 			};
 
+			if (defined $album->{maximum_technical_specifications}) {
+				push @$items,{
+					name  => $album->{maximum_technical_specifications},
+					label => 'TECHNICAL_INFORMATION',
+					type => 'text'
+				};
+			};
+			
 			if (defined $album->{replay_gain}) {
 				push @$items,{
 					name  => sprintf( "%2.2f dB", $album->{replay_gain}),
@@ -1923,6 +1931,13 @@ sub _albumItem {
 		album_id => $album->{id},
 		album_title => $album->{title},
 	}];
+
+	# allow adding the album to the LMS favorites (ProtocolHandler::explodePlaylist expands qobuz:album:<id>)
+	if ($album->{id}) {
+		$item->{favorites_url}   = 'qobuz:album:' . $album->{id};
+		$item->{favorites_title} = $artist && $albumName ? "$artist - $albumName" : $albumName || $artist;
+		$item->{favorites_type}  = 'audio';
+	}
 
 	return $item;
 }
